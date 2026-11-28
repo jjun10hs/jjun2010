@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>EcoVerify Invest - 실전 ESG 핀테크 투자 시뮬레이션</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    :root {
+      --bg-base: #101114;
+      --bg-surface: #181A1F;
+      --bg-elevated: #20232A;
+      --border-subtle: #282C34;
+      --text-primary: #F3F4F6;
+      --text-secondary: #8B929E;
+      --accent-cyan: #3EE0F5;
+      --accent-cyan-dim: rgba(62, 224, 245, 0.14);
+      --accent-coral: #F06575;
+      --accent-coral-dim: rgba(240, 101, 117, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #090A0C;
+      color: var(--text-primary);
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    /* 모바일 핀테크 앱 쉘 */
+    .app-shell {
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: var(--bg-base);
+      border-left: 1px solid #1E2028;
+      border-right: 1px solid #1E2028;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 스크롤바 최소화 */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #101114;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2C303A;
+      border-radius: 9999px;
+    }
+
+    /* 픽셀 아트 선명도 유지 */
+    .pixel-svg {
+      shape-rendering: crispEdges;
+    }
+
+    /* 토스증권 스타일 언더라인 탭 */
+    .tab-btn {
+      position: relative;
+      color: var(--text-secondary);
+      font-weight: 600;
+      transition: color 0.18s ease;
+    }
+    .tab-btn.active {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 16%;
+      right: 16%;
+      height: 2.5px;
+      background-color: var(--accent-cyan);
+      border-radius: 9999px;
+    }
+
+    /* 부드러운 팝업 및 드로어 트랜지션 */
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+
+    /* 숫자 입력 화살표 제거 */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-shell" id="app">
+
+  <!-- ===================================================================== -->
+  <!-- 1. 타이틀 시작 화면 (Splash Screen)                                     -->
+  <!-- ===================================================================== -->
+  <section id="start-screen" class="fixed inset-0 z-50 flex justify-center bg-[#090A0C]">
+    <div class="w-full max-w-[480px] min-h-screen bg-[#101114] border-x border-[#1E2028] flex flex-col justify-between p-6">
+      <!-- 상단 태그 -->
+      <div class="pt-4 flex items-center justify-between">
+        <span class="text-xs font-semibold tracking-wider uppercase px-3 py-1 rounded-full bg-[#181A1F] border border-[#282C34] text-[#8B929E]">
+          고교 진로학술제 · ESG 핀테크
+        </span>
+        <span class="text-xs font-medium text-[#3EE0F5]">v2.0 Pro</span>
+      </div>
+
+      <!-- 중앙 타이틀 & 도트 애널리스트 캐릭터 -->
+      <div class="my-auto flex flex-col items-center text-center px-2">
+        <!-- 검은 정장 도트 애널리스트 SVG -->
+        <div class="w-28 h-28 rounded-3xl bg-[#181A1F] border border-[#282C34] flex items-center justify-center mb-6 shadow-2xl">
+          <svg class="w-20 h-20 pixel-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+            <!-- 머리카락 -->
+            <rect x="5" y="1" width="6" height="2" fill="#1E293B"/>
+            <rect x="4" y="2" width="8" height="2" fill="#0F172A"/>
+            <!-- 얼굴 -->
+            <rect x="5" y="4" width="6" height="4" fill="#FCD5B5"/>
+            <!-- 안경/눈 -->
+            <rect x="5" y="5" width="2" height="1" fill="#111827"/>
+            <rect x="9" y="5" width="2" height="1" fill="#111827"/>
+            <rect x="7" y="5" width="2" height="1" fill="#64748B"/>
+            <!-- 입 -->
+            <rect x="7" y="7" width="2" height="1" fill="#D97706"/>
+            <!-- 검은 정장 몸통 -->
+            <rect x="3" y="8" width="10" height="7" fill="#111318"/>
+            <rect x="4" y="8" width="8" height="7" fill="#181B22"/>
+            <!-- 흰 셔츠 V넥 -->
+            <rect x="6" y="8" width="4" height="3" fill="#F8FAFC"/>
+            <rect x="7" y="11" width="2" height="2" fill="#F8FAFC"/>
+            <!-- 시안 포인트 넥타이 -->
+            <rect x="7" y="9" width="2" height="4" fill="#3EE0F5"/>
+            <!-- 정장 라펠(깃) -->
+            <rect x="5" y="8" width="1" height="4" fill="#2A2F3A"/>
+            <rect x="10" y="8" width="1" height="4" fill="#2A2F3A"/>
+            <!-- 행커치프 -->
+            <rect x="10" y="11" width="1" height="1" fill="#3EE0F5"/>
+          </svg>
+        </div>
+
+        <p class="text-xs font-semibold text-[#3EE0F5] tracking-widest uppercase mb-2">
+          실전 ESG 데이터 검증 투자 게임
+        </p>
+        <h1 class="text-3xl font-extrabold tracking-tight text-[#F3F4F6] mb-3">
+          EcoVerify Invest
+        </h1>
+        <p class="text-sm text-[#8B929E] leading-relaxed max-w-xs mb-8">
+          화려한 친환경 포장지에 속지 마세요.<br/>
+          뉴스 단서와 재무·환경 지표를 분석해<br/>
+          <span class="text-[#F3F4F6] font-semibold">1,000만 원</span>으로 <span class="text-[#3EE0F5] font-semibold">1억 원</span>을 달성하세요.
+        </p>
+
+        <!-- 핵심 요약 카드 -->
+        <div class="w-full grid grid-cols-3 gap-2.5 text-left mb-4">
+          <div class="bg-[#181A1F] border border-[#282C34] rounded-2xl p-3">
+            <div class="text-[11px] text-[#8B929E] mb-1">시작 자본</div>
+            <div class="text-sm font-bold text-[#F3F4F6]">1,000만 원</div>
+          </div>
+          <div class="bg-[#181A1F] border border-[#282C34] rounded-2xl p-3">
+            <div class="text-[11px] text-[#8B929E] mb-1">목표 자산</div>
+            <div class="text-sm font-bold text-[#3EE0F5]">1억 원</div>
+          </div>
+          <div class="bg-[#181A1F] border border-[#282C34] rounded-2xl p-3">
+            <div class="text-[11px] text-[#8B929E] mb-1">핵심 함정</div>
+            <div class="text-sm font-bold text-[#F06575]">그린워싱</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 하단 시작 CTA -->
+      <div class="pb-4">
+        <button onclick="startGame()" class="w-full py-4 rounded-2xl bg-[#3EE0F5] hover:bg-[#2CD4EA] active:scale-[0.99] text-[#0B0C0E] font-bold text-base transition shadow-lg">
+          시뮬레이션 시작하기
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 2. 상단 고정 핀테크 대시보드 헤더 (Sticky Header)                        -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 bg-[#101114]/95 backdrop-blur-md border-b border-[#22252C] px-4 pt-3.5 pb-2.5">
+    <!-- 상단 바: 분기 & 도움말 버튼 -->
+    <div class="flex items-center justify-between mb-2">
+      <div class="flex items-center gap-2">
+        <span id="quarter-badge" class="px-2.5 py-0.5 rounded-md bg-[#181A1F] border border-[#2C303A] text-xs font-bold text-[#3EE0F5]">
+          1분기
+        </span>
+        <span class="text-xs text-[#8B929E] font-medium">EcoVerify 포트폴리오</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] px-2 py-0.5 rounded-md bg-[#181A1F] border border-[#282C34] text-[#8B929E]">
+          열람권 <strong id="header-peeks" class="text-[#3EE0F5]">3/3</strong>
+        </span>
+        <button onclick="openTutorial(0)" class="px-2.5 py-1 rounded-lg bg-[#181A1F] hover:bg-[#22252E] border border-[#282C34] text-xs font-semibold text-[#F3F4F6] transition flex items-center gap-1">
+          <i class="fa-regular fa-circle-question text-[#3EE0F5]"></i>
+          <span>개념/도움말</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 총 자산 및 목표 진행률 -->
+    <div class="flex items-baseline justify-between mb-1.5">
+      <div>
+        <div class="text-[11px] text-[#8B929E]">현재 총 자산 (투자 가능 현금)</div>
+        <div id="total-assets-display" class="text-2xl font-extrabold tracking-tight text-[#F3F4F6]">
+          1,000만 원
+        </div>
+      </div>
+      <div class="text-right">
+        <div class="text-[11px] text-[#8B929E]">목표 1억 원 달성률</div>
+        <div id="goal-percent-display" class="text-sm font-bold text-[#3EE0F5]">10.0%</div>
+      </div>
+    </div>
+
+    <!-- 목표 1억 달성 슬림 프로그레스 바 -->
+    <div class="w-full h-1.5 bg-[#1D2026] rounded-full overflow-hidden mb-3">
+      <div id="goal-progress-bar" class="h-full bg-[#3EE0F5] rounded-full transition-all duration-500" style="width: 10%;"></div>
+    </div>
+
+    <!-- 토스증권 스타일 언더라인 탭 네비게이션 -->
+    <nav class="grid grid-cols-3 border-b border-[#22252C] -mx-4 px-4">
+      <button id="tab-companies" onclick="switchTab('companies')" class="tab-btn active py-2.5 text-sm text-center">
+        기업 목록
+      </button>
+      <button id="tab-news" onclick="switchTab('news')" class="tab-btn py-2.5 text-sm text-center flex items-center justify-center gap-1.5">
+        <span>뉴스 확인</span>
+        <span id="news-dot" class="w-1.5 h-1.5 rounded-full bg-[#3EE0F5]"></span>
+      </button>
+      <button id="tab-portfolio" onclick="switchTab('portfolio')" class="tab-btn py-2.5 text-sm text-center">
+        배분 현황
+      </button>
+    </nav>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- 3. 메인 콘텐츠 뷰포트                                                  -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 px-4 pt-4 pb-28 overflow-y-auto">
+
+    <!-- [TAB 1] 기업 목록 뷰 -->
+    <section id="view-companies" class="space-y-2.5 animate-fade-in">
+      <div class="flex items-center justify-between px-1 mb-1">
+        <span class="text-xs text-[#8B929E]">종목을 눌러 지표와 환경예산을 분석하세요</span>
+        <span class="text-xs text-[#8B929E]">총 9개 기업</span>
+      </div>
+      <div id="company-list-container" class="space-y-2.5">
+        <!-- JS로 9개 기업 카드 렌더링 -->
+      </div>
+    </section>
+
+    <!-- [TAB 2] 전용 뉴스 확인 뷰 -->
+    <section id="view-news" class="hidden space-y-3 animate-fade-in">
+      <div class="bg-[#181A1F] border border-[#282C34] rounded-2xl p-4">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="w-2 h-2 rounded-full bg-[#3EE0F5]"></span>
+          <h2 id="news-quarter-title" class="text-sm font-bold text-[#F3F4F6]">1분기 시장 브리핑 및 핵심 단서</h2>
+        </div>
+        <p class="text-xs text-[#8B929E] leading-relaxed">
+          아래 뉴스와 기업별 지표(수익성·안정성·주가 거품도·ESG 등급)를 대조하세요. 겉모습과 실제 데이터가 모순되는 기업은 <span class="text-[#F06575] font-semibold">그린워싱</span>일 확률이 높습니다.
+        </p>
+      </div>
+
+      <div id="news-list-container" class="space-y-2.5">
+        <!-- JS로 이번 분기 뉴스 4~5개 렌더링 -->
+      </div>
+    </section>
+
+    <!-- [TAB 3] 배분 현황 요약 뷰 -->
+    <section id="view-portfolio" class="hidden space-y-3 animate-fade-in">
+      <div class="bg-[#181A1F] border border-[#282C34] rounded-2xl p-4">
+        <div class="text-xs text-[#8B929E] mb-1">이번 분기 자금 배분 요약</div>
+        <div class="flex items-baseline justify-between mb-3">
+          <div id="portfolio-allocated-text" class="text-xl font-bold text-[#F3F4F6]">0원 투자 예정</div>
+          <div id="portfolio-cash-text" class="text-xs text-[#8B929E]">미투자 현금 1,000만 원</div>
+        </div>
+        <div class="p-3 rounded-xl bg-[#131519] border border-[#242832] text-xs text-[#8B929E] leading-relaxed">
+          <i class="fa-solid fa-triangle-exclamation text-[#F06575] mr-1"></i>
+          투자하지 않고 보유한 현금은 매 분기 <span class="text-[#F06575] font-semibold">-2% 인플레이션 가치 하락</span>이 발생합니다. 분석을 마친 뒤 유망 기업에 분산 투자하세요.
+        </div>
+      </div>
+
+      <div id="portfolio-list-container" class="space-y-2">
+        <!-- 현재 분기에 금액이 배분된 기업 목록 -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 4. 하단 고정 투자 실행 바 (Sticky Bottom CTA)                           -->
+  <!-- ===================================================================== -->
+  <footer class="fixed bottom-0 left-0 right-0 z-30 flex justify-center pointer-events-none">
+    <div class="w-full max-w-[480px] bg-[#101114]/95 backdrop-blur-md border-t border-[#22252C] px-4 py-3 pointer-events-auto">
+      <div class="flex items-center justify-between text-xs mb-2 px-0.5">
+        <span class="text-[#8B929E]">배분 금액 <strong id="bottom-allocated" class="text-[#F3F4F6] ml-1">0원</strong></span>
+        <span class="text-[#8B929E]">남은 현금 <strong id="bottom-remaining" class="text-[#3EE0F5] ml-1">1,000만 원</strong></span>
+      </div>
+      <button onclick="executeQuarter()" class="w-full py-3.5 rounded-xl bg-[#3EE0F5] hover:bg-[#2CD4EA] active:scale-[0.99] text-[#0B0C0E] font-bold text-sm transition flex items-center justify-center gap-2">
+        <span>이번 분기 투자 실행하기</span>
+        <i class="fa-solid fa-arrow-right text-xs"></i>
+      </button>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- 5. 기업 상세 분석 & 투자 모달 (Toss-style Bottom Sheet / Drawer)        -->
+  <!-- ===================================================================== -->
+  <div id="company-modal" class="fixed inset-0 z-40 hidden justify-center bg-black/75 backdrop-blur-xs animate-fade-in">
+    <div class="w-full max-w-[480px] bg-[#101114] border-x border-[#22252C] h-full flex flex-col overflow-hidden">
+      <!-- 상단 네비게이션 -->
+      <div class="flex items-center justify-between px-4 py-3.5 border-b border-[#22252C]">
+        <button onclick="closeCompanyModal()" class="w-9 h-9 rounded-full bg-[#181A1F] flex items-center justify-center text-[#F3F4F6] hover:bg-[#242830]">
+          <i class="fa-solid fa-chevron-left text-sm"></i>
+        </button>
+        <span class="text-sm font-bold text-[#F3F4F6]">기업 상세 분석 및 투자</span>
+        <div class="w-9"></div>
+      </div>
+
+      <!-- 모달 스크롤 영역 -->
+      <div id="company-modal-body" class="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+        <!-- JS로 동적 렌더링 -->
+      </div>
+
+      <!-- 모달 하단 투자 금액 확정 버튼 -->
+      <div class="p-4 border-t border-[#22252C] bg-[#101114]">
+        <button onclick="closeCompanyModal()" class="w-full py-3.5 rounded-xl bg-[#3EE0F5] hover:bg-[#2CD4EA] text-[#0B0C0E] font-bold text-sm transition">
+          배분 금액 저장하고 목록으로
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 6. 도트 애널리스트 오리엔테이션 / 개념 도움말 모달 (4 Steps)            -->
+  <!-- ===================================================================== -->
+  <div id="tutorial-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-xs">
+    <div class="w-full max-w-[440px] bg-[#181A1F] border border-[#2C303A] rounded-3xl p-5 animate-slide-up shadow-2xl">
+      <!-- 애널리스트 헤더 -->
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-[#101114] border border-[#282C34] flex items-center justify-center shrink-0">
+            <svg class="w-9 h-9 pixel-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+              <rect x="5" y="1" width="6" height="2" fill="#1E293B"/>
+              <rect x="4" y="2" width="8" height="2" fill="#0F172A"/>
+              <rect x="5" y="4" width="6" height="4" fill="#FCD5B5"/>
+              <rect x="5" y="5" width="2" height="1" fill="#111827"/>
+              <rect x="9" y="5" width="2" height="1" fill="#111827"/>
+              <rect x="7" y="5" width="2" height="1" fill="#64748B"/>
+              <rect x="7" y="7" width="2" height="1" fill="#D97706"/>
+              <rect x="3" y="8" width="10" height="7" fill="#111318"/>
+              <rect x="6" y="8" width="4" height="3" fill="#F8FAFC"/>
+              <rect x="7" y="9" width="2" height="4" fill="#3EE0F5"/>
+            </svg>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-[#3EE0F5]">수석 ESG 데이터 애널리스트</div>
+            <div id="tutorial-step-label" class="text-sm font-bold text-[#F3F4F6]">브리핑 1 / 4</div>
+          </div>
+        </div>
+        <button onclick="closeTutorial()" class="text-xs text-[#8B929E] hover:text-[#F3F4F6] px-2 py-1">
+          닫기 <i class="fa-solid fa-xmark ml-0.5"></i>
+        </button>
+      </div>
+
+      <!-- 단계별 본문 -->
+      <div id="tutorial-content" class="bg-[#101114] border border-[#242832] rounded-2xl p-4 mb-4 min-h-[175px] flex flex-col justify-center">
+        <!-- JS 렌더링 -->
+      </div>
+
+      <!-- 인디케이터 및 버튼 -->
+      <div class="flex items-center justify-between gap-2">
+        <button id="tutorial-prev-btn" onclick="prevTutorial()" class="px-4 py-3 rounded-xl bg-[#22252E] text-xs font-bold text-[#8B929E] hover:text-[#F3F4F6] transition">
+          이전
+        </button>
+        <div class="flex gap-1.5" id="tutorial-dots"></div>
+        <button id="tutorial-next-btn" onclick="nextTutorial()" class="px-5 py-3 rounded-xl bg-[#3EE0F5] text-xs font-bold text-[#0B0C0E] hover:bg-[#2CD4EA] transition">
+          다음 단계
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 7. 분기 결산 & 대반전 애널리스트 리포트 모달                          -->
+  <!-- ===================================================================== -->
+  <div id="result-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-xs">
+    <div class="w-full max-w-[450px] bg-[#181A1F] border border-[#2C303A] rounded-3xl p-5 max-h-[90vh] flex flex-col animate-slide-up shadow-2xl">
+      <!-- 상단 배지 -->
+      <div class="flex items-center justify-between mb-3">
+        <span id="result-quarter-badge" class="px-2.5 py-1 rounded-lg bg-[#101114] border border-[#282C34] text-xs font-bold text-[#3EE0F5]">
+          1분기 결산 리포트
+        </span>
+        <span class="text-xs text-[#8B929E]">실시간 시장 반영 완료</span>
+      </div>
+
+      <!-- 대반전/핵심 이슈 헤드라인 -->
+      <div id="result-headline-box" class="bg-[#101114] border border-[#282C34] rounded-2xl p-3.5 mb-3">
+        <!-- JS 렌더링 -->
+      </div>
+
+      <!-- 종목별 손익 내역 (스크롤 가능) -->
+      <div id="result-breakdown-list" class="flex-1 overflow-y-auto space-y-2 pr-1 mb-4">
+        <!-- JS 렌더링 -->
+      </div>
+
+      <!-- 애널리스트 코멘트 & 총자산 변화 -->
+      <div class="bg-[#101114] border border-[#242832] rounded-2xl p-3.5 mb-4">
+        <div class="flex items-center justify-between text-xs text-[#8B929E] mb-1">
+          <span>분기 순손익</span>
+          <span id="result-net-change" class="font-bold text-sm">+0원</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-[#F3F4F6]">결산 후 총 자산</span>
+          <span id="result-final-assets" class="text-lg font-extrabold text-[#3EE0F5]">1,000만 원</span>
+        </div>
+      </div>
+
+      <button id="result-next-btn" onclick="proceedNextQuarter()" class="w-full py-3.5 rounded-xl bg-[#3EE0F5] hover:bg-[#2CD4EA] text-[#0B0C0E] font-bold text-sm transition">
+        다음 분기 시작하기 (투자금 초기화)
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 8. 최종 엔딩 모달 (1억 달성 성공 / 파산 실패)                         -->
+  <!-- ===================================================================== -->
+  <div id="ending-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/90 backdrop-blur-sm">
+    <div class="w-full max-w-[440px] bg-[#181A1F] border border-[#2C303A] rounded-3xl p-6 text-center animate-slide-up shadow-2xl">
+      <div id="ending-icon-box" class="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center text-2xl"></div>
+      <div id="ending-tag" class="text-xs font-bold uppercase tracking-wider mb-1"></div>
+      <h2 id="ending-title" class="text-2xl font-extrabold text-[#F3F4F6] mb-2"></h2>
+      <p id="ending-desc" class="text-xs text-[#8B929E] leading-relaxed mb-5"></p>
+
+      <div class="bg-[#101114] border border-[#282C34] rounded-2xl p-4 mb-5 text-left space-y-2">
+        <div class="flex justify-between text-xs">
+          <span class="text-[#8B929E]">최종 달성 자산</span>
+          <span id="ending-assets" class="font-bold text-[#F3F4F6]"></span>
+        </div>
+        <div class="flex justify-between text-xs">
+          <span class="text-[#8B929E]">소요 분기</span>
+          <span id="ending-quarters" class="font-bold text-[#F3F4F6]"></span>
+        </div>
+        <div class="flex justify-between text-xs">
+          <span class="text-[#8B929E]">그린워싱 피격 횟수</span>
+          <span id="ending-traps" class="font-bold text-[#F06575]"></span>
+        </div>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-[#101114] border border-[#282C34] text-left mb-5">
+        <div class="text-xs font-bold text-[#3EE0F5] mb-1">
+          <i class="fa-solid fa-clipboard-check mr-1"></i> 진로학술제 체험 소감 설문 안내
+        </div>
+        <p class="text-[11px] text-[#8B929E] leading-relaxed">
+          플레이해 주셔서 감사합니다! 방금 경험한 ESG 지표 분석과 그린워싱 판별 과정이 어떠셨는지 부스 설문조사에 의견을 남겨주세요.
+        </p>
+      </div>
+
+      <button onclick="resetFullGame()" class="w-full py-3.5 rounded-xl bg-[#3EE0F5] hover:bg-[#2CD4EA] text-[#0B0C0E] font-bold text-sm transition">
+        처음부터 다시 도전하기
+      </button>
+    </div>
+  </div>
+
+  <!-- 토스트 메시지 박스 (alert 대체) -->
+  <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-[#22252E] border border-[#3EE0F5]/40 text-xs font-semibold text-[#F3F4F6] shadow-xl whitespace-nowrap">
+  </div>
+
+</div>
+
+<script>
+  // =========================================================================
+  // 1. 9개 기업 픽셀 아트 SVG 로고 정의 (첨부된 3x3 픽셀 로고 충실 반영)
+  // =========================================================================
+  const COMPANY_LOGOS = {
+    juhyeok: `
+      <svg class="w-9 h-9 pixel-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <!-- 초록 나뭇잎 & 아크 -->
+        <rect x="9" y="1" width="3" height="2" fill="#65A30D"/>
+        <rect x="10" y="3" width="2" height="1" fill="#84CC16"/>
+        <!-- JH 네이비 로고 -->
+        <rect x="4" y="4" width="2" height="5" fill="#0F294A"/>
+        <rect x="2" y="8" width="4" height="2" fill="#0F294A"/>
+        <rect x="7" y="4" width="2" height="6" fill="#0F294A"/>
+        <rect x="11" y="4" width="2" height="6" fill="#0F294A"/>
+        <rect x="9" y="6" width="2" height="2" fill="#0F294A"/>
+        <!-- 하단 그린 스우시 -->
+        <rect x="2" y="11" width="10" height="2" fill="#65A30D"/>
+        <rect x="11" y="9" width="2" height="2" fill="#84CC16"/>
+      </svg>`,
+    baekho: `
+      <svg class="w-9 h-9 pixel-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <!-- 백호 귀 & 머리 윤곽 -->
+        <rect x="3" y="2" width="2" height="2" fill="#1E293B"/>
+        <rect x="11" y="2" width="2" height="2" fill="#1E293B"/>
+        <rect x="4" y="3" width="8" height="9" fill="#F8FAFC"/>
+        <rect x="3" y="4" width="1" height="7" fill="#1E293B"/>
+        <rect x="12" y="4" width="1" height="7" fill="#1E293B"/>
+        <!-- 호랑이 줄무늬 -->
+        <rect x="7" y="3" width="2" height="2" fill="#1E293B"/>
+        <rect x="5" y="4" width="1" height="1" fill="#1E293B"/>
+        <rect x="10" y="4" width="1" height="1" fill="#1E293B"/>
+        <!-- 푸른 눈 -->
+        <rect x="5" y="6" width="2" height="1" fill="#0284C7"/>
+        <rect x="9" y="6" width="2" height="1" fill="#0284C7"/>
+        <!-- 코 & 입 -->
+        <rect x="7" y="8" width="2" height="1" fill="#334155"/>
+        <rect x="6" y="10" width="4" height="1" fill="#1E293B"/>
+        <rect x="5" y="12" width="6" height="1" fill="#1E293B"/>
+      </svg>`,
+    choijun: `
+      <svg class="w-9 h-9 pixel-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <!-- 우상단 플러스 별 -->
+        <rect x="13" y="2" width="1" height="3" fill="#0284C7"/>
+        <rect x="12" y="3" width="3" height="1" fill="#0284C7"/>
+        <!-- CM 블루 모빌리티 엠블럼 -->
+        <rect x="3" y="5" width="4" height="2" fill="#0F294A"/>
+        <rect x="2" y="7" width="2" height="3" fill="#0F294A"/>
+        <rect x="3" y="10" width="5" height="2" fill="#0284C7"/>
+        <rect x="7" y="5" width="2" height="6" fill="#0F294A"/>
+        <rect x="9" y="6" width="2" height="2" fill="#0284C7"/>
+        <rect x="11" y="5" width="2" height="6" fill="#0F294A"/>
+        <!-- 궤도 아크 -->
+        <rect x="4" y="12" width="8" height="1" fill="#0284C7"/>
+      </svg>`,
+    jiwoong: `
+      <svg class="w-9 h-9 pixel-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <!-- 회로 선 좌측 -->
+        <rect x="2" y="5" width="4" height="1" fill="#0284C7"/>
+        <rect x="1" y="4" width="2" height="2" fill="#38BDF8"/>
+        <!-- 블루 J 서킷 -->
+        <rect x="6" y="3" width="3" height="8" fill="#0369A1"/>
+        <rect x="4" y="9" width="2" height="2" fill="#0284C7"/>
+        <rect x="5" y="11" width="3" height="2" fill="#0369A1"/>
+        <!-- 회로 선 우측 -->
+        <rect x="9" y="5" width="5" height="1" fill="#0284C7"/>
+        <rect x="13" y="4" width="2" height="2" fill="#38BDF8"/>
+        <rect x="9" y="8" width="4" height="1" fill="#0284C7"/>
+        <rect x="12" y="7" width="2" height="2" fill="#38BDF8"/>
+      </svg>`,
+    eunchong: `
+      <svg class="w-9 h-9 pixel-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <!-- DNA 이중나선 -->
+        <rect x="6" y="2" width="1" height="3" fill="#0D9488"/>
+        <rect x="9" y="2" width="1" height="3" fill="#0D9488"/>
+        <rect x="7" y="3" width="2" height="1" fill="#65A30D"/>
+        <rect x="7" y="5" width="2" height="2" fill="#0D9488"/>
+        <rect x="6" y="7" width="1" height="3" fill="#0D9488"/>
+        <rect x="9" y="7" width="1" height="3" fill="#0D9488"/>
+        <rect x="7" y="8" width="2" height="1" fill="#65A30D"/>
+        <rect x="7" y="10" width="2" height="2" fill="#0D9488"/>
+        <rect x="6" y="12" width="1" height="2" fill="#0D9488"/>
+        <rect x="9" y="12" width="1" height="2" fill="#0D9488"/>
+        <!-- 좌측 초록 나뭇잎 -->
+        <rect x="3" y="6" width="3" height="2" fill="#65A30D"/>
+        <rect x="4" y="8" width="2" height="1" fill="#84CC16"/>
+      </svg>`,
+    anbeop: `
+      <svg class="w-9 h-9 pixel-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <!-- 빌딩 3채 -->
+        <rect x="3" y="6" width="3" height="5" fill="#475569"/>
+        <rect x="7" y="3" width="3" height="8" fill="#1E293B"/>
+        <rect x="11" y="5" width="2" height="6" fill="#64748B"/>
+        <!-- 하단 골드/브라운 지평선 아크 -->
+        <rect x="2" y="11" width="12" height="1" fill="#D97706"/>
+        <rect x="4" y="12" width="8" height="1" fill="#78350F"/>
+      </svg>`,
+    jeongbin: `
+      <svg class="w-9 h-9 pixel-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <!-- 셰프 모자 -->
+        <rect x="5" y="3" width="6" height="3" fill="#F8FAFC"/>
+        <rect x="4" y="4" width="8" height="2" fill="#F8FAFC"/>
+        <rect x="6" y="6" width="4" height="3" fill="#E2E8F0"/>
+        <rect x="5" y="3" width="6" height="1" fill="#451A03"/>
+        <rect x="5" y="6" width="1" height="3" fill="#451A03"/>
+        <rect x="10" y="6" width="1" height="3" fill="#451A03"/>
+        <!-- 포크 & 스푼 -->
+        <rect x="2" y="5" width="1" height="5" fill="#78350F"/>
+        <rect x="13" y="5" width="1" height="5" fill="#78350F"/>
+        <!-- 하단 아크 -->
+        <rect x="3" y="10" width="10" height="1" fill="#78350F"/>
+        <rect x="5" y="11" width="6" height="1" fill="#EA580C"/>
+      </svg>`,
+    respect: `
+      <svg class="w-9 h-9 pixel-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <!-- 네이비 R -->
+        <rect x="4" y="3" width="2" height="9" fill="#0F172A"/>
+        <rect x="6" y="3" width="4" height="2" fill="#0F172A"/>
+        <rect x="9" y="5" width="2" height="2" fill="#0F172A"/>
+        <rect x="6" y="7" width="3" height="2" fill="#0F172A"/>
+        <rect x="8" y="9" width="2" height="3" fill="#0F172A"/>
+        <!-- 골드 스타 -->
+        <rect x="12" y="5" width="1" height="3" fill="#EAB308"/>
+        <rect x="11" y="6" width="3" height="1" fill="#EAB308"/>
+        <!-- 하단 스우시 -->
+        <rect x="5" y="12" width="7" height="1" fill="#1E3A8A"/>
+      </svg>`,
+    semicon13: `
+      <svg class="w-9 h-9 pixel-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <!-- 반도체 핀 -->
+        <rect x="5" y="2" width="1" height="2" fill="#0F294A"/>
+        <rect x="8" y="2" width="1" height="2" fill="#0F294A"/>
+        <rect x="10" y="2" width="1" height="2" fill="#0F294A"/>
+        <rect x="5" y="12" width="1" height="2" fill="#0F294A"/>
+        <rect x="8" y="12" width="1" height="2" fill="#0F294A"/>
+        <rect x="10" y="12" width="1" height="2" fill="#0F294A"/>
+        <rect x="2" y="5" width="2" height="1" fill="#0F294A"/>
+        <rect x="2" y="8" width="2" height="1" fill="#0F294A"/>
+        <rect x="2" y="10" width="2" height="1" fill="#0F294A"/>
+        <rect x="12" y="5" width="2" height="1" fill="#0F294A"/>
+        <rect x="12" y="8" width="2" height="1" fill="#0F294A"/>
+        <rect x="12" y="10" width="2" height="1" fill="#0F294A"/>
+        <!-- 칩 코어 -->
+        <rect x="4" y="4" width="8" height="8" fill="#0F294A"/>
+        <rect x="5" y="5" width="6" height="6" fill="#0284C7"/>
+        <rect x="6" y="7" width="1" height="2" fill="#F8FAFC"/>
+        <rect x="8" y="7" width="2" height="2" fill="#F8FAFC"/>
+      </svg>`
+  };
+
+  // =========================================================================
+  // 2. 9개 기업 초기 데이터 (고난이도 ESG & 그린워싱 설계)
+  // =========================================================================
+  const INITIAL_COMPANIES = [
+    {
+      id: 'juhyeok',
+      name: '주혁에너지',
+      sector: '신재생 에너지',
+      desc: '태양광·풍력 발전소 및 차세대 친환경 전력망 구축 기업',
+      slogan: '"100% 청정 전력 전환, 대한민국 탄소중립의 심장"',
+      esgGrade: 'A+',
+      profitability: 68,   // 수익성
+      stability: 76,       // 안정성
+      bubble: 34,          // 주가 거품도 (낮을수록 건전)
+      envBudgetRatio: 31.4,// 실제 환경 개선 예산 비중 (%)
+      isGreenwashing: false,
+      verdict: '홍보 문구와 일치하게 전체 예산의 31.4%를 실제 신재생 설비에 투입하는 진성 친환경 우량주입니다.'
+    },
+    {
+      id: 'baekho',
+      name: '백호물산',
+      sector: '원자재·전통제조',
+      desc: '글로벌 원자재 유통 및 중화학·전통 제조 복합 기업',
+      slogan: '"백호의 기상으로 지구를 지키는 에코-그린 리딩 컴퍼니!"',
+      esgGrade: 'A+',      // 일부러 높게 포장된 그린워싱 등급
+      profitability: 62,
+      stability: 41,
+      bubble: 84,          // 거품 매우 높음
+      envBudgetRatio: 2.1, // 실제 환경 예산은 2.1%에 불과
+      isGreenwashing: true,
+      verdict: '주의! 화려한 친환경 광고와 A+ 등급 뒤에 숨은 대표적 그린워싱 기업입니다. 실제 환경 개선 예산은 2.1%에 불과합니다.'
+    },
+    {
+      id: 'choijun',
+      name: '최준모빌리티',
+      sector: '전기차·자율주행',
+      desc: '전기차 파워트레인 및 AI 자율주행 센서 솔루션 개발사',
+      slogan: '"배기가스 제로 모빌리티를 향한 과감한 공정 혁신"',
+      esgGrade: 'C+',      // 초기엔 등급이 낮으나 실제 투자가 높은 턴어라운드 후보
+      profitability: 58,
+      stability: 64,
+      bubble: 28,
+      envBudgetRatio: 26.8,
+      isGreenwashing: false,
+      verdict: '현재 ESG 등급은 C+로 낮지만, 전체 예산의 26.8%를 친환경 배터리 공정 전환에 쏟아붓고 있는 턴어라운드 유망주입니다.'
+    },
+    {
+      id: 'jiwoong',
+      name: '지웅테크',
+      sector: 'AI·클라우드',
+      desc: 'AI 데이터센터 전력 효율화 및 클라우드 최적화 소프트웨어 기업',
+      slogan: '"초고효율 AI 알고리즘으로 데이터센터 전력 소비 40% 절감"',
+      esgGrade: 'B+',
+      profitability: 82,
+      stability: 72,
+      bubble: 45,
+      envBudgetRatio: 19.5,
+      isGreenwashing: false,
+      verdict: '수익성이 매우 탄탄하며, 서버 냉각·저전력 R&D에 19.5%를 꾸준히 투자하는 내실 있는 기술 기업입니다.'
+    },
+    {
+      id: 'eunchong',
+      name: '은총바이오',
+      sector: '친환경 신소재',
+      desc: '해양 생분해성 바이오 플라스틱 및 친환경 소재 연구개발 기업',
+      slogan: '"자연으로 100% 돌아가는 차세대 바이오 신소재 혁명"',
+      esgGrade: 'A',
+      profitability: 54,
+      stability: 61,
+      bubble: 52,
+      envBudgetRatio: 29.0,
+      isGreenwashing: false,
+      verdict: '단기 수익성은 보통이나, 연구 예산의 29.0%를 생분해 소재 상용화에 투입하는 진짜 친환경 기술주입니다.'
+    },
+    {
+      id: 'anbeop',
+      name: '안법건설',
+      sector: '건설·인프라',
+      desc: '도심 복합 개발 및 스마트 그린 빌딩 시공 건설사',
+      slogan: '"숲을 품은 제로에너지 스마트 시티, 안법이 짓습니다"',
+      esgGrade: 'A',       // 그린워싱 함정 2
+      profitability: 71,
+      stability: 33,       // 부채 비율이 높아 안정성 낮음
+      bubble: 79,
+      envBudgetRatio: 3.4, // 실제 친환경 자재 투자 3.4%
+      isGreenwashing: true,
+      verdict: '경고! 그린 빌딩 홍보와 달리 실제 친환경 자재·공법 예산은 3.4%뿐이며, 재무 안정성(33%)과 주가 거품(79%)이 위험 수준입니다.'
+    },
+    {
+      id: 'jeongbin',
+      name: '정빈푸드',
+      sector: '푸드테크·대체육',
+      desc: '식물성 대체육 및 저탄소 수직 스마트팜 푸드테크 기업',
+      slogan: '"탄소 발자국을 절반으로 줄인 건강한 미래 식탁"',
+      esgGrade: 'B',
+      profitability: 65,
+      stability: 70,
+      bubble: 39,
+      envBudgetRatio: 22.3,
+      isGreenwashing: false,
+      verdict: '과장 광고 없이 안정적인 재무 구조(70%)와 22.3%의 친환경 패키징·스마트팜 투자를 이어가는 건실한 기업입니다.'
+    },
+    {
+      id: 'respect',
+      name: '리스펙트홀딩스',
+      sector: 'ESG 전문 지주사',
+      desc: '친환경 유망 기업 발굴 및 지속가능 경영 컨설팅 지주회사',
+      slogan: '"투명한 지배구조와 ESG 기준을 선도하는 책임 투자 그룹"',
+      esgGrade: 'A+',      // 그린워싱/지배구조 함정 3
+      profitability: 77,
+      stability: 48,
+      bubble: 86,
+      envBudgetRatio: 4.0,
+      isGreenwashing: true,
+      verdict: '함정 주의! ESG 전문 지주사를 표방하지만 실제 친환경 포트폴리오 집행률은 4.0%에 그치고 주가 거품(86%)이 심각합니다.'
+    },
+    {
+      id: 'semicon13',
+      name: '1-3반도체',
+      sector: '저전력 AI 반도체',
+      desc: 'AI 연산용 초저전력·고효율 시스템 반도체 설계 전문 기업',
+      slogan: '"전력 소모는 반으로, AI 연산 속도는 두 배로"',
+      esgGrade: 'B+',
+      profitability: 86,
+      stability: 78,
+      bubble: 41,
+      envBudgetRatio: 24.7,
+      isGreenwashing: false,
+      verdict: '최상위 수익성(86%)과 안정성(78%), 그리고 24.7%의 저전력 칩 R&D 비중을 갖춘 핵심 성장주입니다.'
+    }
+  ];
+
+  // =========================================================================
+  // 3. 분기별 시나리오 & 뉴스 힌트 데이터베이스 (8분기 순환/확장 구성)
+  // =========================================================================
+  const QUARTER_SCENARIOS = [
+    {
+      quarter: 1,
+      headline: '환경부, "무늬만 친환경" 그린워싱 기업 전수조사 착수!',
+      summary: '정부가 ESG 등급만 높고 실제 환경 예산 집행이 부실한 위장 친환경 기업에 역대급 과징금을 예고했습니다.',
+      news: [
+        {
+          tag: '정책 규제',
+          title: '환경부, 위장 친환경(그린워싱) 기업에 매출액 10% 과징금 철퇴 예고',
+          body: '화려한 에코 슬로건과 A등급을 내세우면서도 실제 환경 개선 예산이 5% 미만인 기업들이 1차 제재 대상에 올랐습니다.'
+        },
+        {
+          tag: '산업 호황',
+          title: '글로벌 AI 데이터센터 전력난 심화… 초저전력 반도체·전력 효율화 수주 폭증',
+          body: '빅테크 기업들이 데이터센터 전력 소모를 줄이기 위해 저전력 반도체 및 AI 전력 최적화 솔루션 기업들과 대규모 계약을 체결 중입니다.'
+        },
+        {
+          tag: '시장 경보',
+          title: '원자재·전통제조 섹터 일부 대형사, 주가 거품 경고등',
+          body: '실적 대비 주가 거품도가 80%를 넘어선 일부 제조·유통 기업들에 대해 기관 투자자들의 차익 실현 매물이 쏟아질 조짐입니다.'
+        },
+        {
+          tag: '지표 팁',
+          title: '애널리스트 노트: "ESG 등급보다 주가 거품도와 실제 환경예산을 대조하라"',
+          body: '과징금 리스크를 피하려면 기업 상세 화면에서 주가 거품도가 75% 이상인 A등급 기업을 특히 경계해야 합니다.'
+        }
+      ],
+      returns: {
+        juhyeok: 0.38,
+        baekho: -0.58,   // 그린워싱 과징금 직격탄
+        choijun: 0.22,
+        jiwoong: 0.46,   // AI 전력효율 호황
+        eunchong: 0.25,
+        anbeop: -0.35,   // 거품 붕괴
+        jeongbin: 0.18,
+        respect: -0.30,
+        semicon13: 0.52  // 저전력 반도체 수주 폭증
+      },
+      metricChanges: {
+        baekho: { esgGrade: 'D', bubble: 55, stability: 28 },
+        semicon13: { profitability: 90, bubble: 48 },
+        jiwoong: { profitability: 86, bubble: 50 }
+      }
+    },
+    {
+      quarter: 2,
+      headline: 'EU 탄소국경세 본격 시행 & 저등급 친환경 설비 투자 기업 대반전!',
+      summary: '현재 ESG 등급은 낮더라도 실제 환경 설비에 대규모 투자를 단행한 기업들이 글로벌 인증을 획득하며 급등했습니다.',
+      news: [
+        {
+          tag: '글로벌 턴어라운드',
+          title: '유럽연합(EU), "현재 등급보다 실제 친환경 R&D 투자 비율이 높은 기업 우선 승인"',
+          body: '현재 ESG 등급이 C등급대 머물러 있더라도 실제 환경 예산 비중이 25% 이상인 모빌리티·소재 기업에 대규모 보조금이 지급됩니다.'
+        },
+        {
+          tag: '기업 스캔들',
+          title: '[단독] 중견 건설업계 A사, 친환경 자재 허위 공시 및 임원 배임 내사 착수',
+          body: '스마트 그린 빌딩을 홍보하던 건설사 중 재무 안정성이 40% 미만으로 취약한 곳에서 분식회계 및 부실시공 의혹이 제기되었습니다.'
+        },
+        {
+          tag: '섹터 동향',
+          title: '신재생 에너지 발전 단가 하락으로 태양광·풍력 인프라 기업 수익성 개선',
+          body: '정부 전력망 확충 계획 발표로 청정 에너지 인프라 기업의 장기 수주 잔고가 사상 최고치를 경신했습니다.'
+        },
+        {
+          tag: '투자 전략',
+          title: '애널리스트 노트: "C등급에 숨은 진주를 찾고, 빚 많은 건설주를 피하세요"',
+          body: '낮은 등급 때문에 저평가된 모빌리티 기업과 생분해 바이오 소재 기업에 자금이 몰리고 있습니다.'
+        }
+      ],
+      returns: {
+        juhyeok: 0.44,
+        baekho: -0.20,
+        choijun: 0.68,   // C+ 등급의 대반전 폭등!
+        jiwoong: 0.24,
+        eunchong: 0.48,  // 바이오 신소재 호황
+        anbeop: -0.62,   // 건설사 스캔들 & 허위공시 폭락
+        jeongbin: 0.20,
+        respect: -0.25,
+        semicon13: 0.28
+      },
+      metricChanges: {
+        choijun: { esgGrade: 'A', profitability: 74, stability: 75 },
+        anbeop: { esgGrade: 'D', stability: 18, profitability: 42 },
+        eunchong: { profitability: 68, stability: 70 }
+      }
+    },
+    {
+      quarter: 3,
+      headline: 'ESG 지주사 분식·그린워싱 스캔들 폭발! 반면 푸드테크·바이오 약진',
+      summary: '겉으로만 ESG 투자를 외치던 지주회사의 포트폴리오 조작이 적발되며 주가가 반토막 났습니다.',
+      news: [
+        {
+          tag: '긴급 속보',
+          title: '금융감독원, "ESG 전문 지주사 표방하며 계열사 환경예산 부풀린 혐의" 압수수색',
+          body: '주가 거품도가 80%를 초과한 지주회사 섹터에서 불투명한 지배구조와 허위 ESG 보고서 작성이 적발되었습니다.'
+        },
+        {
+          tag: '소비 트렌드',
+          title: '기후 위기로 곡물 가격 급등… 식물성 대체육 및 저탄소 스마트팜 각광',
+          body: '전통 축산업 대비 탄소 배출을 획기적으로 줄인 푸드테크 기업들이 대형 유통망과 독점 공급 계약을 체결했습니다.'
+        },
+        {
+          tag: '기술 브리핑',
+          title: '저전력 반도체·AI 클라우드 기업들, 3분기 어닝 서프라이즈 예고',
+          body: '안정적인 재무 구조와 높은 수익성을 겸비한 기술주들이 하락장 속에서도 견고한 상승세를 유지하고 있습니다.'
+        },
+        {
+          tag: '리스크 관리',
+          title: '애널리스트 노트: "지주사 이름에 속지 말고 실제 환경 예산 집행률을 확인하세요"',
+          body: '그린워싱이 적발된 기업은 단 한 분기 만에 원금의 60% 이상이 증발할 수 있습니다.'
+        }
+      ],
+      returns: {
+        juhyeok: 0.30,
+        baekho: -0.15,
+        choijun: 0.32,
+        jiwoong: 0.35,
+        eunchong: 0.42,
+        anbeop: -0.20,
+        jeongbin: 0.56,  // 푸드테크 급등
+        respect: -0.65,  // 리스펙트홀딩스 그린워싱 스캔들 폭락!
+        semicon13: 0.40
+      },
+      metricChanges: {
+        respect: { esgGrade: 'D', stability: 25, bubble: 40 },
+        jeongbin: { esgGrade: 'A', profitability: 78 }
+      }
+    },
+    {
+      quarter: 4,
+      headline: '글로벌 탄소배출권 가격 폭등! 진성 ESG 리더들의 골든 랠리',
+      summary: '탄소배출권 거래 가격이 2배 급등하면서 실제 친환경 기술과 설비를 갖춘 기업들이 막대한 추가 수익을 올렸습니다.',
+      news: [
+        {
+          tag: '거시 경제',
+          title: '국제 탄소배출권 가격 사상 최고치 경신… 진성 친환경 기업에 막대한 현금 유입',
+          body: '신재생 에너지, 저전력 반도체, 바이오 신소재, 전기차 등 실제 환경 예산 비중이 20% 이상인 기업들이 배출권 판매 수익까지 거두고 있습니다.'
+        },
+        {
+          tag: '시장 양극화',
+          title: '이미 그린워싱으로 적발된 D등급 기업들, 주요 연기금 투자 제외(블랙리스트)',
+          body: '기관 자금이 완전히 이탈하면서 과거 그린워싱 전력이 있는 기업들의 반등 여력이 사라졌습니다.'
+        },
+        {
+          tag: '최종 점검',
+          title: '애널리스트 노트: "검증된 진성 ESG 기업에 집중 투자해 1억 원 고지를 밟으세요!"',
+          body: '지금까지 검증한 데이터를 바탕으로 수익성과 환경 투자가 모두 검증된 기업에 과감히 승부수를 던질 시점입니다.'
+        }
+      ],
+      returns: {
+        juhyeok: 0.55,
+        baekho: -0.35,
+        choijun: 0.50,
+        jiwoong: 0.48,
+        eunchong: 0.52,
+        anbeop: -0.30,
+        jeongbin: 0.45,
+        respect: -0.35,
+        semicon13: 0.62
+      },
+      metricChanges: {}
+    }
+  ];
+
+  // =========================================================================
+  // 4. 게임 상태 관리 (State)
+  // =========================================================================
+  let gameState = {
+    quarter: 1,
+    totalAssets: 10000000, // 1,000만 원 시작
+    allocations: {},       // { companyId: amount } -> 분기 종료 시 매번 0으로 초기화!
+    unlockedBudgets: {},   // { companyId: true } -> 환경예산비율 열람 완료 기업
+    peeksRemaining: 3,     // 전체 게임에서 3회만 사용 가능
+    activeTab: 'companies',
+    selectedCompanyId: null,
+    tutorialStep: 0,
+    trapsHit: 0
+  };
+
+  let companies = [];
+
+  // =========================================================================
+  // 5. 유틸리티 포맷터 (한국 원화 직관적 표기)
+  // =========================================================================
+  function formatKRW(amount) {
+    const abs = Math.abs(Math.round(amount));
+    const sign = amount < 0 ? '-' : '';
+    if (abs === 0) return '0원';
+    const eok = Math.floor(abs / 100000000);
+    const man = Math.floor((abs % 100000000) / 10000);
+    const rest = abs % 10000;
+
+    let result = '';
+    if (eok > 0) result += `${eok}억 `;
+    if (man > 0) result += `${man.toLocaleString()}만 `;
+    if (rest > 0 && eok === 0) result += `${rest.toLocaleString()}`;
+    return `${sign}${result.trim()}원`;
+  }
+
+  function showToast(msg) {
+    const box = document.getElementById('toast-box');
+    box.textContent = msg;
+    box.classList.remove('hidden');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => {
+      box.classList.add('hidden');
+    }, 2400);
+  }
+
+  // =========================================================================
+  // 6. 게임 초기화 및 화면 전환
+  // =========================================================================
+  function initGameData() {
+    companies = JSON.parse(JSON.stringify(INITIAL_COMPANIES));
+    gameState = {
+      quarter: 1,
+      totalAssets: 10000000,
+      allocations: {},
+      unlockedBudgets: {},
+      peeksRemaining: 3,
+      activeTab: 'companies',
+      selectedCompanyId: null,
+      tutorialStep: 0,
+      trapsHit: 0
+    };
+    companies.forEach(c => {
+      gameState.allocations[c.id] = 0;
+    });
+  }
+
+  function startGame() {
+    initGameData();
+    document.getElementById('start-screen').classList.add('hidden');
+    renderAll();
+    openTutorial(0);
+  }
+
+  function resetFullGame() {
+    document.getElementById('ending-modal').classList.add('hidden');
+    document.getElementById('ending-modal').classList.remove('flex');
+    initGameData();
+    renderAll();
+    openTutorial(0);
+  }
+
+  function switchTab(tabName) {
+    gameState.activeTab = tabName;
+    ['companies', 'news', 'portfolio'].forEach(t => {
+      const btn = document.getElementById(`tab-${t}`);
+      const view = document.getElementById(`view-${t}`);
+      if (t === tabName) {
+        btn.classList.add('active');
+        view.classList.remove('hidden');
+      } else {
+        btn.classList.remove('active');
+        view.classList.add('hidden');
+      }
+    });
+    if (tabName === 'news') {
+      document.getElementById('news-dot').classList.add('hidden');
+    }
+    if (tabName === 'portfolio') {
+      renderPortfolioTab();
+    }
+  }
+
+  // =========================================================================
+  // 7. 도트 애널리스트 4단계 튜토리얼 (개념 & 게임 규칙 설명)
+  // =========================================================================
+  const TUTORIAL_STEPS = [
+    {
+      title: '1. 목표: 1,000만 원으로 1억 원 달성!',
+      html: `
+        <div class="text-xs font-bold text-[#3EE0F5] mb-1.5">게임 규칙 및 자금 운영</div>
+        <p class="text-xs text-[#F3F4F6] leading-relaxed mb-2.5">
+          반갑습니다! 여러분은 시드머니 <strong>1,000만 원</strong>으로 시작해 <strong>1억 원</strong>을 달성해야 합니다. (자산이 50만 원 미만으로 떨어지면 파산합니다.)
+        </p>
+        <div class="p-2.5 rounded-xl bg-[#181A1F] border border-[#282C34] text-[11px] text-[#8B929E] space-y-1">
+          <div>• 매 분기가 끝나면 <strong class="text-[#F3F4F6]">설정한 투자 금액은 자동으로 0원으로 초기화</strong>됩니다.</div>
+          <div>• 투자하지 않은 현금은 인플레이션으로 매 분기 <strong class="text-[#F06575]">-2%</strong>씩 가치가 줄어듭니다.</div>
+        </div>
+      `
+    },
+    {
+      title: '2. ESG 경영이란 무엇인가요?',
+      html: `
+        <div class="text-xs font-bold text-[#3EE0F5] mb-1.5">지속가능한 기업을 가리는 3가지 기준</div>
+        <p class="text-xs text-[#F3F4F6] leading-relaxed mb-2.5">
+          단순히 당장 돈만 잘 버는 기업이 아니라, 장기적으로 살아남을 수 있는 건강한 기업을 평가하는 핵심 기준입니다.
+        </p>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="p-2 rounded-xl bg-[#181A1F] border border-[#282C34]">
+            <div class="text-xs font-bold text-[#3EE0F5] mb-0.5">E (환경)</div>
+            <div class="text-[10px] text-[#8B929E]">탄소 감축·친환경 설비 투자</div>
+          </div>
+          <div class="p-2 rounded-xl bg-[#181A1F] border border-[#282C34]">
+            <div class="text-xs font-bold text-[#F3F4F6] mb-0.5">S (사회)</div>
+            <div class="text-[10px] text-[#8B929E]">안전 경영·소비자 신뢰</div>
+          </div>
+          <div class="p-2 rounded-xl bg-[#181A1F] border border-[#282C34]">
+            <div class="text-xs font-bold text-[#F3F4F6] mb-0.5">G (지배구조)</div>
+            <div class="text-[10px] text-[#8B929E]">투명한 회계·윤리 경영</div>
+          </div>
+        </div>
+      `
+    },
+    {
+      title: '3. 치명적 함정: 그린워싱(Greenwashing)',
+      html: `
+        <div class="text-xs font-bold text-[#F06575] mb-1.5">겉만 친환경인 위장 기업을 걸러내세요!</div>
+        <p class="text-xs text-[#F3F4F6] leading-relaxed mb-2.5">
+          <strong>그린워싱</strong>이란 실제로는 환경 개선 노력을 하지 않으면서, 화려한 광고와 높은 ESG 등급으로 친환경 기업인 척 위장하는 행위입니다.
+        </p>
+        <div class="p-2.5 rounded-xl bg-[#181A1F] border border-[#F06575]/40 text-[11px] text-[#F3F4F6] leading-relaxed">
+          ESG 등급이 <strong>A+</strong>라도 <strong>주가 거품도</strong>가 비정상적으로 높거나 뉴스에서 과징금·스캔들 조짐이 보인다면 그린워싱 함정일 확률이 높습니다!
+        </div>
+      `
+    },
+    {
+      title: '4. 핵심 무기: 뉴스 탭 & 환경예산비율 열람',
+      html: `
+        <div class="text-xs font-bold text-[#3EE0F5] mb-1.5">결정적 단서를 확인하는 2가지 방법</div>
+        <div class="space-y-2 text-xs text-[#F3F4F6]">
+          <div class="p-2.5 rounded-xl bg-[#181A1F] border border-[#282C34]">
+            <div class="font-bold text-[#3EE0F5] mb-0.5">① 뉴스 확인 탭 분석</div>
+            <div class="text-[11px] text-[#8B929E]">매 분기 정부 규제, 산업 호황, 기업 스캔들 힌트를 먼저 읽고 기업의 수익성·안정성·거품도와 대조하세요.</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-[#181A1F] border border-[#282C34]">
+            <div class="font-bold text-[#3EE0F5] mb-0.5">② 환경예산비율 열람하기 (500만 원 / 총 3회)</div>
+            <div class="text-[11px] text-[#8B929E]">기업 상세 하단에서 <strong>전체 예산 중 실제 환경 개선에 쓴 비율(%)</strong>을 직접 열어 그린워싱 여부를 100% 검증할 수 있습니다.</div>
+          </div>
+        </div>
+      `
+    }
+  ];
+
+  function openTutorial(step = 0) {
+    gameState.tutorialStep = step;
+    const modal = document.getElementById('tutorial-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    renderTutorialStep();
+  }
+
+  function closeTutorial() {
+    const modal = document.getElementById('tutorial-modal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+
+  function renderTutorialStep() {
+    const step = gameState.tutorialStep;
+    const data = TUTORIAL_STEPS[step];
+    document.getElementById('tutorial-step-label').textContent = `${data.title}`;
+    document.getElementById('tutorial-content').innerHTML = data.html;
+
+    const prevBtn = document.getElementById('tutorial-prev-btn');
+    const nextBtn = document.getElementById('tutorial-next-btn');
+
+    prevBtn.style.visibility = step === 0 ? 'hidden' : 'visible';
+    nextBtn.textContent = step === TUTORIAL_STEPS.length - 1 ? '분석 시작하기' : '다음 단계';
+
+    const dots = document.getElementById('tutorial-dots');
+    dots.innerHTML = TUTORIAL_STEPS.map((_, idx) => `
+      <span class="w-2 h-2 rounded-full transition-all ${idx === step ? 'bg-[#3EE0F5] w-4' : 'bg-[#2C303A]'}"></span>
+    `).join('');
+  }
+
+  function prevTutorial() {
+    if (gameState.tutorialStep > 0) {
+      gameState.tutorialStep--;
+      renderTutorialStep();
+    }
+  }
+
+  function nextTutorial() {
+    if (gameState.tutorialStep < TUTORIAL_STEPS.length - 1) {
+      gameState.tutorialStep++;
+      renderTutorialStep();
+    } else {
+      closeTutorial();
+    }
+  }
+
+  // =========================================================================
+  // 8. 메인 UI 렌더링 (헤더, 기업 목록, 뉴스 탭, 포트폴리오)
+  // =========================================================================
+  function getTotalAllocated() {
+    return Object.values(gameState.allocations).reduce((acc, v) => acc + v, 0);
+  }
+
+  function getRemainingCash() {
+    return Math.max(0, gameState.totalAssets - getTotalAllocated());
+  }
+
+  function renderHeaderAndBottom() {
+    const totalAllocated = getTotalAllocated();
+    const remainingCash = getRemainingCash();
+    const goalPercent = Math.min(100, (gameState.totalAssets / 100000000) * 100);
+
+    document.getElementById('quarter-badge').textContent = `${gameState.quarter}분기`;
+    document.getElementById('header-peeks').textContent = `${gameState.peeksRemaining}/3`;
+    document.getElementById('total-assets-display').textContent = formatKRW(gameState.totalAssets);
+    document.getElementById('goal-percent-display').textContent = `${goalPercent.toFixed(1)}%`;
+    document.getElementById('goal-progress-bar').style.width = `${Math.max(4, goalPercent)}%`;
+
+    document.getElementById('bottom-allocated').textContent = formatKRW(totalAllocated);
+    document.getElementById('bottom-remaining').textContent = formatKRW(remainingCash);
+  }
+
+  function renderCompanyList() {
+    const container = document.getElementById('company-list-container');
+    container.innerHTML = companies.map(c => {
+      const alloc = gameState.allocations[c.id] || 0;
+      const isUnlocked = !!gameState.unlockedBudgets[c.id];
+      const isHighBubble = c.bubble >= 75;
+
+      return `
+        <div onclick="openCompanyModal('${c.id}')" class="bg-[#181A1F] hover:bg-[#1E2128] active:scale-[0.99] border ${alloc > 0 ? 'border-[#3EE0F5]/60' : 'border-[#262930]'} rounded-2xl p-3.5 transition cursor-pointer">
+          <div class="flex items-start gap-3">
+            <!-- 픽셀 아트 브랜드 로고 배지 -->
+            <div class="w-11 h-11 rounded-xl bg-white border border-[#2C303A] flex items-center justify-center shrink-0 overflow-hidden shadow-xs">
+              ${COMPANY_LOGOS[c.id]}
+            </div>
+
+            <!-- 기업명, 업종, 한 줄 설명 -->
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2 mb-0.5">
+                <div class="flex items-center gap-1.5 truncate">
+                  <span class="text-sm font-bold text-[#F3F4F6] truncate">${c.name}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#101114] text-[#8B929E] border border-[#282C34] shrink-0">
+                    ESG ${c.esgGrade}
+                  </span>
+                </div>
+                ${isUnlocked
+                  ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#3EE0F5]/15 text-[#3EE0F5] shrink-0">환경예산 ${c.envBudgetRatio}%</span>`
+                  : `<span class="text-[11px] text-[#8B929E] shrink-0">분석하기 <i class="fa-solid fa-chevron-right text-[9px] ml-0.5"></i></span>`
+                }
+              </div>
+
+              <p class="text-xs text-[#8B929E] line-clamp-1 mb-2.5">${c.desc}</p>
+
+              <!-- 핵심 3대 지표 미니 요약 바 -->
+              <div class="grid grid-cols-3 gap-2 pt-2 border-t border-[#22252C] text-[11px]">
+                <div>
+                  <span class="text-[#8B929E]">수익성</span>
+                  <span class="font-bold text-[#F3F4F6] ml-1">${c.profitability}%</span>
+                </div>
+                <div>
+                  <span class="text-[#8B929E]">안정성</span>
+                  <span class="font-bold text-[#F3F4F6] ml-1">${c.stability}%</span>
+                </div>
+                <div class="text-right">
+                  <span class="text-[#8B929E]">거품도</span>
+                  <span class="font-bold ${isHighBubble ? 'text-[#F06575]' : 'text-[#F3F4F6]'} ml-1">${c.bubble}%</span>
+                </div>
+              </div>
+
+              ${alloc > 0 ? `
+                <div class="mt-2.5 px-2.5 py-1.5 rounded-xl bg-[#3EE0F5]/10 border border-[#3EE0F5]/30 flex items-center justify-between">
+                  <span class="text-[11px] font-medium text-[#3EE0F5]">이번 분기 투자 배분액</span>
+                  <span class="text-xs font-extrabold text-[#3EE0F5]">${formatKRW(alloc)}</span>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderNewsTab() {
+    const scenarioIndex = (gameState.quarter - 1) % QUARTER_SCENARIOS.length;
+    const scenario = QUARTER_SCENARIOS[scenarioIndex];
+
+    document.getElementById('news-quarter-title').textContent = `${gameState.quarter}분기 시장 브리핑 및 핵심 단서`;
+    const container = document.getElementById('news-list-container');
+
+    container.innerHTML = scenario.news.map(item => `
+      <article class="bg-[#181A1F] border border-[#262930] rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-[#101114] border border-[#2C303A] text-[#3EE0F5]">
+            ${item.tag}
+          </span>
+          <span class="text-[11px] text-[#8B929E]">${gameState.quarter}분기 속보</span>
+        </div>
+        <h3 class="text-sm font-bold text-[#F3F4F6] leading-snug mb-1.5">${item.title}</h3>
+        <p class="text-xs text-[#8B929E] leading-relaxed">${item.body}</p>
+      </article>
+    `).join('');
+  }
+
+  function renderPortfolioTab() {
+    const totalAllocated = getTotalAllocated();
+    const remainingCash = getRemainingCash();
+
+    document.getElementById('portfolio-allocated-text').textContent = `${formatKRW(totalAllocated)} 투자 예정`;
+    document.getElementById('portfolio-cash-text').textContent = `미투자 현금 ${formatKRW(remainingCash)}`;
+
+    const container = document.getElementById('portfolio-list-container');
+    const activeItems = companies.filter(c => (gameState.allocations[c.id] || 0) > 0);
+
+    if (activeItems.length === 0) {
+      container.innerHTML = `
+        <div class="bg-[#181A1F] border border-[#262930] rounded-2xl p-8 text-center">
+          <div class="text-sm font-bold text-[#F3F4F6] mb-1">아직 배분된 투자금이 없습니다</div>
+          <p class="text-xs text-[#8B929E] mb-4">기업 목록에서 종목을 선택해 투자금을 설정하세요.</p>
+          <button onclick="switchTab('companies')" class="px-4 py-2 rounded-xl bg-[#22252E] text-xs font-bold text-[#3EE0F5]">
+            기업 목록으로 이동
+          </button>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = activeItems.map(c => {
+      const amount = gameState.allocations[c.id];
+      const weight = ((amount / gameState.totalAssets) * 100).toFixed(1);
+      return `
+        <div onclick="openCompanyModal('${c.id}')" class="bg-[#181A1F] border border-[#262930] rounded-2xl p-3.5 flex items-center justify-between cursor-pointer hover:bg-[#1E2128]">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center shrink-0">
+              ${COMPANY_LOGOS[c.id]}
+            </div>
+            <div>
+              <div class="text-sm font-bold text-[#F3F4F6]">${c.name}</div>
+              <div class="text-[11px] text-[#8B929E]">전체 자산 대비 ${weight}% 비중</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-sm font-extrabold text-[#3EE0F5]">${formatKRW(amount)}</div>
+            <div class="text-[10px] text-[#8B929E]">수정하기 &gt;</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderAll() {
+    renderHeaderAndBottom();
+    renderCompanyList();
+    renderNewsTab();
+    if (gameState.activeTab === 'portfolio') {
+      renderPortfolioTab();
+    }
+  }
+
+  // =========================================================================
+  // 9. 기업 상세 분석 & 환경예산비율 열람(500만원/3회 제한) 모달
+  // =========================================================================
+  function openCompanyModal(companyId) {
+    gameState.selectedCompanyId = companyId;
+    const modal = document.getElementById('company-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    renderCompanyModalContent();
+  }
+
+  function closeCompanyModal() {
+    gameState.selectedCompanyId = null;
+    const modal = document.getElementById('company-modal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    renderAll();
+  }
+
+  function renderCompanyModalContent() {
+    const c = companies.find(item => item.id === gameState.selectedCompanyId);
+    if (!c) return;
+
+    const isUnlocked = !!gameState.unlockedBudgets[c.id];
+    const currentAlloc = gameState.allocations[c.id] || 0;
+    const availableForThis = getRemainingCash() + currentAlloc;
+
+    const body = document.getElementById('company-modal-body');
+    body.innerHTML = `
+      <!-- 1. 기업 프로필 및 공식 홍보 슬로건 (겉모습) -->
+      <div class="bg-[#181A1F] border border-[#262930] rounded-2xl p-4">
+        <div class="flex items-center gap-3.5 mb-3">
+          <div class="w-14 h-14 rounded-2xl bg-white border border-[#2C303A] flex items-center justify-center shrink-0">
+            ${COMPANY_LOGOS[c.id]}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 mb-1">
+              <h3 class="text-lg font-extrabold text-[#F3F4F6]">${c.name}</h3>
+              <span class="px-2 py-0.5 rounded-md bg-[#101114] border border-[#2C303A] text-xs font-bold text-[#3EE0F5]">
+                ESG ${c.esgGrade}
+              </span>
+            </div>
+            <p class="text-xs text-[#8B929E] leading-snug">${c.desc}</p>
+          </div>
+        </div>
+
+        <!-- 공식 홍보 문구 -->
+        <div class="p-3 rounded-xl bg-[#101114] border border-[#242832]">
+          <div class="text-[10px] font-semibold text-[#8B929E] uppercase tracking-wider mb-1">기업 공식 친환경 홍보 슬로건</div>
+          <div class="text-xs font-semibold text-[#F3F4F6] italic">${c.slogan}</div>
+        </div>
+      </div>
+
+      <!-- 2. 핵심 재무·시장 지표 (긴 막대 게이지 + 하단 퍼센트) -->
+      <div class="bg-[#181A1F] border border-[#262930] rounded-2xl p-4 space-y-4">
+        <div class="flex items-center justify-between">
+          <h4 class="text-sm font-bold text-[#F3F4F6]">핵심 기업 지표 비교</h4>
+          <span class="text-[11px] text-[#8B929E]">뉴스 힌트와 대조 필수</span>
+        </div>
+
+        <!-- 수익성 -->
+        <div>
+          <div class="flex justify-between items-center text-xs mb-1.5">
+            <span class="font-semibold text-[#F3F4F6]">수익성 <span class="text-[11px] font-normal text-[#8B929E]">(실질 영업 이익 창출 능력)</span></span>
+          </div>
+          <div class="w-full h-2.5 bg-[#101114] rounded-full overflow-hidden mb-1">
+            <div class="h-full bg-[#3EE0F5] rounded-full transition-all duration-500" style="width: ${c.profitability}%;"></div>
+          </div>
+          <div class="flex justify-between text-xs font-bold">
+            <span class="text-[#3EE0F5]">${c.profitability}%</span>
+            <span class="text-[11px] font-normal text-[#8B929E]">${c.profitability >= 70 ? '우수' : '보통'}</span>
+          </div>
+        </div>
+
+        <!-- 안정성 -->
+        <div>
+          <div class="flex justify-between items-center text-xs mb-1.5">
+            <span class="font-semibold text-[#F3F4F6]">안정성 <span class="text-[11px] font-normal text-[#8B929E]">(부채 관리 및 재무 건전성)</span></span>
+          </div>
+          <div class="w-full h-2.5 bg-[#101114] rounded-full overflow-hidden mb-1">
+            <div class="h-full ${c.stability < 45 ? 'bg-[#F06575]' : 'bg-[#3EE0F5]'} rounded-full transition-all duration-500" style="width: ${c.stability}%;"></div>
+          </div>
+          <div class="flex justify-between text-xs font-bold">
+            <span class="${c.stability < 45 ? 'text-[#F06575]' : 'text-[#3EE0F5]'}">${c.stability}%</span>
+            <span class="text-[11px] font-normal text-[#8B929E]">${c.stability < 45 ? '재무 취약 주의' : '탄탄함'}</span>
+          </div>
+        </div>
+
+        <!-- 주가 거품도 -->
+        <div>
+          <div class="flex justify-between items-center text-xs mb-1.5">
+            <span class="font-semibold text-[#F3F4F6]">주가 거품도 <span class="text-[11px] font-normal text-[#8B929E]">(실제 가치 대비 고평가 정도)</span></span>
+          </div>
+          <div class="w-full h-2.5 bg-[#101114] rounded-full overflow-hidden mb-1">
+            <div class="h-full ${c.bubble >= 75 ? 'bg-[#F06575]' : 'bg-[#8B929E]'} rounded-full transition-all duration-500" style="width: ${c.bubble}%;"></div>
+          </div>
+          <div class="flex justify-between text-xs font-bold">
+            <span class="${c.bubble >= 75 ? 'text-[#F06575]' : 'text-[#F3F4F6]'}">${c.bubble}%</span>
+            <span class="text-[11px] font-normal ${c.bubble >= 75 ? 'text-[#F06575]' : 'text-[#8B929E]'}">
+              ${c.bubble >= 75 ? '고평가·거품 위험' : '적정 주가 수준'}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. 핵심 유료 단서: 전체 예산 중 실제 환경 개선에 쓴 돈의 비율 (500만원 / 3회 제한) -->
+      <div class="bg-[#181A1F] border ${isUnlocked ? 'border-[#3EE0F5]/50' : 'border-[#262930]'} rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-1.5">
+            <i class="fa-solid fa-magnifying-glass-chart text-[#3EE0F5] text-xs"></i>
+            <h4 class="text-sm font-bold text-[#F3F4F6]">환경예산비율 정밀 검증</h4>
+          </div>
+          <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#101114] text-[#8B929E] border border-[#282C34]">
+            잔여 열람권 ${gameState.peeksRemaining}/3회
+          </span>
+        </div>
+
+        ${isUnlocked ? `
+          <div class="mt-3">
+            <div class="text-xs text-[#8B929E] mb-1.5">전체 기업 예산 중 실제 환경 개선·R&D 집행 비율</div>
+            <div class="w-full h-3 bg-[#101114] rounded-full overflow-hidden mb-1.5">
+              <div class="h-full ${c.envBudgetRatio < 10 ? 'bg-[#F06575]' : 'bg-[#3EE0F5]'} rounded-full transition-all duration-700" style="width: ${Math.min(100, c.envBudgetRatio * 2.5)}%;"></div>
+            </div>
+            <div class="flex items-baseline justify-between mb-3">
+              <span class="text-lg font-extrabold ${c.envBudgetRatio < 10 ? 'text-[#F06575]' : 'text-[#3EE0F5]'}">
+                ${c.envBudgetRatio}%
+              </span>
+              <span class="text-xs font-bold ${c.envBudgetRatio < 10 ? 'text-[#F06575]' : 'text-[#3EE0F5]'}">
+                ${c.envBudgetRatio < 10 ? '그린워싱 고위험군' : '진성 ESG 투자 기업'}
+              </span>
+            </div>
+            <div class="p-3 rounded-xl bg-[#101114] border border-[#242832] text-xs text-[#F3F4F6] leading-relaxed">
+              <span class="font-bold text-[#3EE0F5] mr-1">[애널리스트 판독]</span> ${c.verdict}
+            </div>
+          </div>
+        ` : `
+          <p class="text-xs text-[#8B929E] leading-relaxed mb-3">
+            전체 예산 중 <strong class="text-[#F3F4F6]">실제 환경 개선에 사용한 돈의 비율(%)</strong>을 열람하면 그린워싱 기업인지 즉시 판별할 수 있습니다. (전체 게임 중 최대 3회만 열람 가능)
+          </p>
+          <button onclick="unlockEnvBudget('${c.id}')" class="w-full py-3 rounded-xl bg-[#22252E] hover:bg-[#2A2E3A] border border-[#3EE0F5]/40 text-xs font-bold text-[#3EE0F5] transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-lock-open"></i>
+            <span>환경예산비율 열람하기 (500만 원 · 남은 횟수 ${gameState.peeksRemaining}/3회)</span>
+          </button>
+        `}
+      </div>
+
+      <!-- 4. 투자 금액 배분 컨트롤 -->
+      <div class="bg-[#181A1F] border border-[#262930] rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-sm font-bold text-[#F3F4F6]">이번 분기 투자 배분액</span>
+          <span class="text-xs text-[#8B929E]">배분 가능: <strong class="text-[#F3F4F6]">${formatKRW(availableForThis)}</strong></span>
+        </div>
+
+        <div class="p-3 rounded-xl bg-[#101114] border border-[#282C34] flex items-center justify-between mb-3">
+          <span class="text-xs text-[#8B929E]">설정 금액</span>
+          <span id="modal-alloc-display" class="text-lg font-extrabold text-[#3EE0F5]">${formatKRW(currentAlloc)}</span>
+        </div>
+
+        <!-- 빠른 금액 추가 버튼 -->
+        <div class="grid grid-cols-4 gap-2">
+          <button onclick="adjustAllocation('${c.id}', 1000000)" class="py-2.5 rounded-xl bg-[#22252E] hover:bg-[#2A2E39] text-xs font-bold text-[#F3F4F6] transition">
+            +100만
+          </button>
+          <button onclick="adjustAllocation('${c.id}', 5000000)" class="py-2.5 rounded-xl bg-[#22252E] hover:bg-[#2A2E39] text-xs font-bold text-[#F3F4F6] transition">
+            +500만
+          </button>
+          <button onclick="setMaxAllocation('${c.id}')" class="py-2.5 rounded-xl bg-[#22252E] hover:bg-[#2A2E39] text-xs font-bold text-[#3EE0F5] transition">
+            전액
+          </button>
+          <button onclick="resetAllocation('${c.id}')" class="py-2.5 rounded-xl bg-[#22252E] hover:bg-[#2A2E39] text-xs font-bold text-[#F06575] transition">
+            초기화
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  function unlockEnvBudget(companyId) {
+    if (gameState.unlockedBudgets[companyId]) return;
+
+    if (gameState.peeksRemaining <= 0) {
+      showToast('전체 게임 열람권(3회)을 모두 소진했습니다.');
+      return;
+    }
+
+    const cost = 5000000; // 500만 원
+    if (getRemainingCash() < cost) {
+      showToast('현금이 부족합니다! 투자 배분액을 줄인 뒤 열람하세요. (비용: 500만 원)');
+      return;
+    }
+
+    gameState.totalAssets -= cost;
+    gameState.peeksRemaining -= 1;
+    gameState.unlockedBudgets[companyId] = true;
+
+    showToast('500만 원을 사용해 환경예산비율 데이터를 열람했습니다!');
+    renderHeaderAndBottom();
+    renderCompanyModalContent();
+  }
+
+  function adjustAllocation(companyId, delta) {
+    const current = gameState.allocations[companyId] || 0;
+    const maxAllowed = getRemainingCash() + current;
+    const nextVal = Math.min(maxAllowed, Math.max(0, current + delta));
+
+    if (nextVal === current && delta > 0) {
+      showToast('투자 가능한 남은 현금이 부족합니다.');
+      return;
+    }
+
+    gameState.allocations[companyId] = nextVal;
+    renderHeaderAndBottom();
+    renderCompanyModalContent();
+  }
+
+  function setMaxAllocation(companyId) {
+    const current = gameState.allocations[companyId] || 0;
+    const maxAllowed = getRemainingCash() + current;
+    gameState.allocations[companyId] = maxAllowed;
+    renderHeaderAndBottom();
+    renderCompanyModalContent();
+  }
+
+  function resetAllocation(companyId) {
+    gameState.allocations[companyId] = 0;
+    renderHeaderAndBottom();
+    renderCompanyModalContent();
+  }
+
+  // =========================================================================
+  // 10. 분기 투자 실행 및 결산 (매운맛 난이도 + 분기별 투자금 자동 초기화)
+  // =========================================================================
+  function executeQuarter() {
+    const totalAllocated = getTotalAllocated();
+    const remainingCash = getRemainingCash();
+
+    if (totalAllocated === 0) {
+      showToast('최소 1개 이상의 기업에 투자금을 배분한 뒤 실행하세요!');
+      return;
+    }
+
+    const scenarioIndex = (gameState.quarter - 1) % QUARTER_SCENARIOS.length;
+    const scenario = QUARTER_SCENARIOS[scenarioIndex];
+
+    let totalProfitLoss = 0;
+    const breakdown = [];
+
+    // 1. 투자한 각 종목 손익 계산
+    companies.forEach(c => {
+      const invested = gameState.allocations[c.id] || 0;
+      if (invested > 0) {
+        // 약간의 시장 변동성(±4%) 추가
+        const baseRate = scenario.returns[c.id] ?? 0.05;
+        const jitter = (Math.random() * 0.08) - 0.04;
+        const finalRate = baseRate + jitter;
+        const pnl = Math.round(invested * finalRate);
+
+        totalProfitLoss += pnl;
+
+        if (c.isGreenwashing && finalRate < -0.25) {
+          gameState.trapsHit += 1;
+        }
+
+        breakdown.push({
+          name: c.name,
+          id: c.id,
+          invested,
+          rate: finalRate,
+          pnl,
+          isTrap: c.isGreenwashing && finalRate < -0.25
+        });
+      }
+    });
+
+    // 2. 미투자 현금 인플레이션 차감 (-2%)
+    const inflationLoss = remainingCash > 0 ? -Math.round(remainingCash * 0.02) : 0;
+    totalProfitLoss += inflationLoss;
+
+    // 3. 총 자산 업데이트
+    gameState.totalAssets = Math.max(0, gameState.totalAssets + totalProfitLoss);
+
+    // 4. 다음 분기를 위한 기업 지표 변화 반영
+    if (scenario.metricChanges) {
+      Object.entries(scenario.metricChanges).forEach(([cid, changes]) => {
+        const target = companies.find(item => item.id === cid);
+        if (target) {
+          Object.assign(target, changes);
+        }
+      });
+    }
+
+    // 5. 결산 리포트 모달 렌더링
+    renderSettlementModal(scenario, breakdown, inflationLoss, totalProfitLoss);
+  }
+
+  function renderSettlementModal(scenario, breakdown, inflationLoss, totalProfitLoss) {
+    document.getElementById('result-quarter-badge').textContent = `${gameState.quarter}분기 결산 리포트`;
+
+    document.getElementById('result-headline-box').innerHTML = `
+      <div class="text-[11px] font-bold text-[#3EE0F5] mb-1">분기 시장 핵심 결과</div>
+      <div class="text-sm font-bold text-[#F3F4F6] leading-snug mb-1">${scenario.headline}</div>
+      <p class="text-xs text-[#8B929E] leading-relaxed">${scenario.summary}</p>
+    `;
+
+    const listEl = document.getElementById('result-breakdown-list');
+    let html = breakdown.map(item => {
+      const isPositive = item.pnl >= 0;
+      const pctStr = `${isPositive ? '+' : ''}${(item.rate * 100).toFixed(1)}%`;
+      return `
+        <div class="bg-[#101114] border ${item.isTrap ? 'border-[#F06575]/60' : 'border-[#242832]'} rounded-xl p-3 flex items-center justify-between">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-bold text-[#F3F4F6]">${item.name}</span>
+              ${item.isTrap ? `<span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-[#F06575]/20 text-[#F06575]">그린워싱 철퇴</span>` : ''}
+            </div>
+            <div class="text-[11px] text-[#8B929E]">투자금 ${formatKRW(item.invested)}</div>
+          </div>
+          <div class="text-right">
+            <div class="text-xs font-extrabold ${isPositive ? 'text-[#3EE0F5]' : 'text-[#F06575]'}">${pctStr}</div>
+            <div class="text-[11px] font-semibold ${isPositive ? 'text-[#3EE0F5]' : 'text-[#F06575]'}">
+              ${isPositive ? '+' : ''}${formatKRW(item.pnl)}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    if (inflationLoss < 0) {
+      html += `
+        <div class="bg-[#101114] border border-[#242832] rounded-xl p-3 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-semibold text-[#8B929E]">미투자 현금 인플레이션 (-2%)</div>
+            <div class="text-[10px] text-[#8B929E]">현금 보유에 따른 가치 하락</div>
+          </div>
+          <div class="text-xs font-bold text-[#F06575]">${formatKRW(inflationLoss)}</div>
+        </div>
+      `;
+    }
+
+    listEl.innerHTML = html;
+
+    const netEl = document.getElementById('result-net-change');
+    netEl.textContent = `${totalProfitLoss >= 0 ? '+' : ''}${formatKRW(totalProfitLoss)}`;
+    netEl.className = `font-bold text-sm ${totalProfitLoss >= 0 ? 'text-[#3EE0F5]' : 'text-[#F06575]'}`;
+
+    document.getElementById('result-final-assets').textContent = formatKRW(gameState.totalAssets);
+
+    const nextBtn = document.getElementById('result-next-btn');
+    if (gameState.totalAssets >= 100000000) {
+      nextBtn.textContent = '목표 1억 원 달성! 최종 결과 보기';
+    } else if (gameState.totalAssets < 500000) {
+      nextBtn.textContent = '파산 위기! 최종 리포트 확인';
+    } else {
+      nextBtn.textContent = `${gameState.quarter + 1}분기 시작하기 (투자금 자동 초기화)`;
+    }
+
+    const modal = document.getElementById('result-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  function proceedNextQuarter() {
+    const modal = document.getElementById('result-modal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+
+    // 승패 판정
+    if (gameState.totalAssets >= 100000000) {
+      showEnding(true);
+      return;
+    }
+    if (gameState.totalAssets < 500000) {
+      showEnding(false);
+      return;
+    }
+
+    // 다음 분기로 진행 & 설정했던 투자 금액 전부 0원으로 초기화!
+    gameState.quarter += 1;
+    companies.forEach(c => {
+      gameState.allocations[c.id] = 0;
+    });
+
+    // 새 분기 뉴스 알림 표시
+    document.getElementById('news-dot').classList.remove('hidden');
+    switchTab('news');
+    renderAll();
+    showToast(`${gameState.quarter}분기가 시작되었습니다. 투자 배분액이 초기화되었습니다.`);
+  }
+
+  function showEnding(isVictory) {
+    const modal = document.getElementById('ending-modal');
+    const iconBox = document.getElementById('ending-icon-box');
+    const tag = document.getElementById('ending-tag');
+    const title = document.getElementById('ending-title');
+    const desc = document.getElementById('ending-desc');
+
+    if (isVictory) {
+      iconBox.className = 'w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center text-2xl bg-[#3EE0F5]/15 text-[#3EE0F5] border border-[#3EE0F5]/40';
+      iconBox.innerHTML = '<i class="fa-solid fa-trophy"></i>';
+      tag.className = 'text-xs font-bold uppercase tracking-wider mb-1 text-[#3EE0F5]';
+      tag.textContent = 'MISSION ACCOMPLISHED';
+      title.textContent = '1억 원 달성 성공!';
+      desc.textContent = '화려한 그린워싱 마케팅에 속지 않고, 뉴스 단서와 재무·환경예산 데이터를 냉철하게 검증하여 최고의 ESG 펀드매니저로 등극했습니다!';
+    } else {
+      iconBox.className = 'w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center text-2xl bg-[#F06575]/15 text-[#F06575] border border-[#F06575]/40';
+      iconBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+      tag.className = 'text-xs font-bold uppercase tracking-wider mb-1 text-[#F06575]';
+      tag.textContent = 'BANKRUPTCY';
+      title.textContent = '투자 자본 파산';
+      desc.textContent = '그린워싱 함정 기업의 과징금 철퇴와 주가 거품 붕괴로 시드머니를 모두 잃었습니다. 겉으로 보이는 등급보다 실제 환경 예산과 뉴스 단서를 대조해 보세요!';
+    }
+
+    document.getElementById('ending-assets').textContent = formatKRW(gameState.totalAssets);
+    document.getElementById('ending-quarters').textContent = `${gameState.quarter}분기`;
+    document.getElementById('ending-traps').textContent = `${gameState.trapsHit}회`;
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  // 초기 로드
+  window.onload = function() {
+    initGameData();
+    renderAll();
+  };
+</script>
+</body>
+</html>
